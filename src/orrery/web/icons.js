@@ -1,0 +1,31 @@
+const shapes={
+  upload:'<path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M12 15V3m-5 5 5-5 5 5"/>',
+  cursor:'<path d="m4 3 15 9-7 1.3L9 20 4 3Z"/><path d="m12 13 6 7"/>',
+  lasso:'<path d="M7 17c-3-1.2-5-3.5-5-6 0-4.3 4.5-7.5 10-7.5S22 6.7 22 11s-4.5 7.5-10 7.5c-1 0-1.9-.1-2.8-.35"/><ellipse cx="7.8" cy="17.5" rx="2.3" ry="2.4"/><path d="M7 19.5c-1 3.5 8 3 6-3"/>',
+  box:'<rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3 3"/><path d="M4 7V4h3m10 16h3v-3"/>',
+  type:'<path d="M4 8V5h16v3M12 5v14M9 19h6"/>',
+  fit:'<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3"/>',
+  chevron:'<path d="m6 9 6 6 6-6"/>',up:'<path d="m6 15 6-6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',
+  plus:'<path d="M5 12h14m-7-7v14"/>',minus:'<path d="M5 12h14"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',check:'<path d="m4 12 5 5L20 6"/>',
+  palette:'<circle cx="9" cy="8" r="5"/><circle cx="15" cy="8" r="5"/><circle cx="12" cy="14" r="5"/>',
+  filter:'<path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
+  search:'<circle cx="10.6" cy="10.6" r="6.9"/><path d="m16 16 5 5"/>',
+  spark:'<path d="M10 3.6c.8 6.1 2.3 7.5 8.4 8.4-6.1.9-7.6 2.3-8.4 8.4-.9-6.1-2.3-7.5-8.4-8.4C7.7 11.1 9.1 9.7 10 3.6Z"/><path d="M19 2v6m-3-3h6m-1 11v4m-2-2h4"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/>',
+  route:'<circle cx="5" cy="17.5" r="2.5"/><path d="M7.5 17.5H17a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h4"/><path d="m17.6 2 .9 2.7 2.8.9-2.8.9-.9 2.7-.9-2.7-2.7-.9 2.7-.9Z"/>',
+  orbit:'<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-29 12 12)"/><circle cx="20.1" cy="6" r="1.35"/>',
+  focus:'<circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/>',
+  cell:'<circle cx="12" cy="12" r="8.5"/><circle cx="11" cy="10" r="3"/><path d="M15 16h.1"/>',
+  send:'<path d="M12 20V4m-6 6 6-6 6 6"/>',
+  attach:'<path d="m20 12-8.7 8.1a5.4 5.4 0 0 1-7.6-7.7l10-9.2a3.7 3.7 0 0 1 5.1 5.3L9 17.4a1.95 1.95 0 0 1-2.6-2.9l8.7-8"/>',
+  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  dna:'<path d="M4 20C4 10 20 14 20 4M4 4c0 10 16 6 16 16M5.5 7h13M6 17h12"/>',
+  link:'<circle cx="6" cy="15" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="2"/><path d="m8.5 13.3 7-5.4M9 15.5l7 2"/>',
+  leaf:'<path d="M20 3C12 5 4 4 4 13a7 7 0 0 0 7 7c8 0 9-8 9-17ZM4 20 15 9"/>',
+  squid:'<path d="M12 2q-7 7-4 12h8q3-5-4-12Zm-4 8L4 14l4-1m8-3 4 4-4-1M9 14c0 6-4 2-4 7m7-7c-1 5 2 4 0 8m3-8c0 6 4 2 4 7"/>',
+  compare:'<path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/>',
+  cluster:'<circle cx="6" cy="6" r="3"/><circle cx="17" cy="7" r="4"/><circle cx="9" cy="17" r="4"/><circle cx="18" cy="17" r="2"/>',
+  arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>'
+};
+export const icon=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${shapes[name]||''}</svg>`;
+export function mount(scope=document){scope.querySelectorAll('i[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon))}

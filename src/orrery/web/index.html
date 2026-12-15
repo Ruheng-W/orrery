@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Orrery</title><link rel="preload" href="/web/fonts/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/web/style.css?v=2">
+</head><body>
+<main id="observatory" aria-label="Orrery single-cell observatory">
+  <section id="sky" aria-label="Interactive cell manifold">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <canvas id="overlay" aria-hidden="true"></canvas>
+    <div id="controls" role="application" aria-label="Cell map. Drag to pan, use the wheel or plus and minus to zoom, click a cell to inspect it." tabindex="0"></div>
+    <div id="labels"></div>
+    <div id="tip" role="tooltip" hidden></div>
+    <div id="message" class="glass" aria-live="polite" hidden></div>
+    <div id="load" aria-live="polite"><i></i><span>Opening atlas…</span></div>
+  </section>
+  <div id="brand">
+    <svg viewBox="0 0 40 40" fill="none" role="img" aria-label="Orrery"><defs><linearGradient id="orreryGlow" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#9ae8ff"/><stop offset=".5" stop-color="#90a9ff"/><stop offset="1" stop-color="#d997ff"/></linearGradient></defs>
+      <circle cx="20" cy="20" r="14.5" stroke="url(#orreryGlow)" stroke-width="1.6" opacity=".88"/>
+      <ellipse cx="20" cy="20" rx="18.2" ry="6.2" transform="rotate(-26 20 20)" stroke="#c2d6ff" stroke-width="1.35"/>
+      <ellipse cx="20" cy="20" rx="11.2" ry="4.4" transform="rotate(34 20 20)" stroke="url(#orreryGlow)" stroke-width="1.15" opacity=".78"/>
+      <circle cx="20" cy="20" r="3.6" fill="url(#orreryGlow)"/>
+      <circle cx="34.8" cy="12.2" r="2.2" fill="#f8fcff"/>
+      <circle cx="9.2" cy="27.4" r="1.65" fill="#9ae8ff"/></svg>
+    <span>Orrery</span><em></em>
+    <button id="backMap" title="Back to previous map" aria-label="Back to previous map" hidden><i data-icon="arrow"></i></button>
+    <button id="mapBtn" class="navbtn" aria-expanded="false"><span id="mapName">Atlas</span><i data-icon="chevron"></i></button>
+  </div>
+  <div id="layoutDock" role="group" aria-label="2D layout" aria-describedby="layoutHint" hidden>
+    <button id="layoutHelp" aria-controls="popup" aria-expanded="false" aria-label="2D layout and analysis space explained" title="How layout and analysis differ">2D layout<i data-icon="info"></i></button>
+    <div class="layoutSwitch">
+      <div id="layoutChoices"></div>
+      <button id="layoutCompact" aria-expanded="false" aria-controls="popup"></button>
+    </div>
+    <span id="layoutHint"><span>Only positions change. </span><span id="layoutAnalysisCopy">Analysis <span>uses </span><b id="analysisDim"></b><span> dimensions.</span><span class="compactUnit">D</span></span></span>
+  </div>
+  <div id="actions">
+    <button id="searchBtn" class="glass" aria-label="Search atlas" title="Search atlas (/)" aria-expanded="false"><i data-icon="search"></i><span>Search atlas</span><kbd>/</kbd></button>
+    <button id="genesBtn" class="glass" aria-label="Gene expression" title="Search &amp; plot genes (G)" aria-expanded="false" hidden><i data-icon="dna"></i><span>Genes</span></button>
+    <button id="jarvisBtn" class="glass" aria-label="Ask Jarvis" aria-expanded="false" title="Ask Jarvis (⌘ K)"><i data-icon="spark"></i><span>Jarvis</span><kbd>⌘ K</kbd></button>
+  </div>
+  <div id="telemetry">
+    <div class="eyebrow"><span id="viewTitle">Cells in view</span><button class="tiny" id="infoBtn" title="About this atlas" aria-label="About this atlas"><i data-icon="info"></i></button></div>
+    <strong id="count">—</strong><span id="details"></span>
+    <div id="filterTags"></div>
+  </div>
+  <section id="legend" aria-label="Color and filter">
+    <div id="legendTop"><button class="layerTitle" id="layerBtn" aria-expanded="false"><i data-icon="palette"></i><span id="layerName">Color by</span><i data-icon="chevron"></i></button>
+    <button id="filterBtn" class="iconbtn" aria-label="Filter cells" title="Filter cells" aria-expanded="false"><i data-icon="filter"></i></button></div>
+    <div class="legendKey"><span>Color</span><span>Share in view</span></div><div id="legendRows"></div><button id="allLegend"></button>
+  </section>
+  <div id="tools" class="rail glass" role="toolbar" aria-label="Map tools">
+    <button data-tool="pan" aria-label="Pan" aria-pressed="true" title="Pan (V)"><i data-icon="cursor"></i></button>
+    <button data-tool="lasso" aria-label="Lasso selection" title="Lasso selection (L)" aria-pressed="false"><i data-icon="lasso"></i></button>
+    <button data-tool="box" aria-label="Box selection" title="Box selection (B)" aria-pressed="false"><i data-icon="box"></i></button>
+    <em></em>
+    <button id="labelsBtn" aria-label="Map labels" title="Map labels" aria-pressed="true"><i data-icon="type"></i></button>
+    <button id="fitBtn" aria-label="Fit map" title="Fit map (0)"><i data-icon="fit"></i></button>
+  </div>
+  <div id="bottom">
+    <button id="flightsBtn" class="glass" aria-expanded="false" hidden><i data-icon="route"></i><span>Guided flights</span><i data-icon="up"></i></button>
+    <button id="selectionBtn" class="glass" hidden><i data-icon="lasso"></i><span></span></button>
+  </div>
+  <section id="zoom" class="glass" aria-label="Zoom">
+   <button id="minus" aria-label="Zoom out" title="Zoom out (−)"><i data-icon="minus"></i></button>
+   <button id="level" title="Reset camera" aria-label="Reset camera">1×</button>
+   <button id="plus" aria-label="Zoom in" title="Zoom in (+)"><i data-icon="plus"></i></button>
+  </section>
+  <div id="popup" class="glass" hidden></div>
+  <aside id="drawer" class="glass" hidden><div id="drawerHead"><strong id="drawerTitle"></strong><button class="iconbtn" id="closeDrawer" aria-label="Close panel"><i data-icon="close"></i></button></div><div id="drawerContent"></div><div id="drawerFoot"></div></aside>
+</main>
+<script type="module" src="/web/app.js?v=2"></script>
+</body></html>
