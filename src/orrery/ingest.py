@@ -266,11 +266,20 @@ def _extract_obs(
     return fields, numeric, orig_names
 
 
+def _backed_sparse_types() -> tuple[type, ...]:
+    """Backed sparse dataset classes: ``anndata.abc`` (>=0.11) or ``anndata.experimental`` (0.10)."""
+    ns = getattr(ad, "abc", None) or getattr(ad, "experimental")
+    return (ns.CSRDataset, ns.CSCDataset)
+
+
 def _quick_pca(X_or_space: Any, n_obs: int, n_components: int, chunk_size: int = 32768) -> np.ndarray:
     """Compute a fast, deterministic PCA embedding using streaming/randomized SVD."""
     from scipy.sparse.linalg import svds
 
-    if isinstance(X_or_space, np.ndarray) or (hasattr(X_or_space, "shape") and not sp.issparse(X_or_space)):
+    backed_sparse = isinstance(X_or_space, _backed_sparse_types())
+    if isinstance(X_or_space, np.ndarray) or (
+        hasattr(X_or_space, "shape") and not sp.issparse(X_or_space) and not backed_sparse
+    ):
         # Dense array or h5py dataset (e.g. X_pca or dense X)
         arr = np.asarray(X_or_space[:], dtype=np.float32)
         arr = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
@@ -297,7 +306,8 @@ def _quick_pca(X_or_space: Any, n_obs: int, n_components: int, chunk_size: int =
     else:
         sub = sp.csr_matrix(np.asarray(sub, dtype=np.float32))
     # Log1p normalize if looks like raw counts
-    if sub.nnz > 0 and float(sub.data.max()) > 30.0:
+    looks_raw = sub.nnz > 0 and float(sub.data.max()) > 30.0
+    if looks_raw:
         row_sums = np.asarray(sub.sum(axis=1)).ravel()
         row_sums[row_sums == 0] = 1.0
         sub = sub.multiply((1e4 / row_sums)[:, None]).tocsr()
@@ -322,7 +332,7 @@ def _quick_pca(X_or_space: Any, n_obs: int, n_components: int, chunk_size: int =
         blk = X_or_space[lo:hi]
         if sp.issparse(blk):
             blk = blk.tocsr().astype(np.float32)
-            if blk.nnz > 0 and float(blk.data.max()) > 30.0:
+            if looks_raw and blk.nnz > 0:
                 rs = np.asarray(blk.sum(axis=1)).ravel()
                 rs[rs == 0] = 1.0
                 blk = blk.multiply((1e4 / rs)[:, None]).tocsr()
@@ -330,7 +340,7 @@ def _quick_pca(X_or_space: Any, n_obs: int, n_components: int, chunk_size: int =
             dense_blk = blk[:, top_g].toarray()
         else:
             dense_blk = np.asarray(blk, dtype=np.float32)[:, top_g]
-            if dense_blk.size and float(dense_blk.max()) > 30.0:
+            if looks_raw and dense_blk.size:
                 rs = dense_blk.sum(axis=1, keepdims=True)
                 rs[rs == 0] = 1.0
                 dense_blk = np.log1p(np.maximum(dense_blk * (1e4 / rs), 0.0))
